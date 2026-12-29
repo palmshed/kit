@@ -9,13 +9,15 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/bniladridas/kit/internal/exitcode"
 	"github.com/spf13/cobra"
 )
 
 const (
-	githubAPIURL = "https://api.github.com/repos/bniladridas/kit/releases/latest"
+	githubAPIURL       = "https://api.github.com/repos/bniladridas/kit/releases/latest"
+	updateCheckTimeout = 30 * time.Second
 )
 
 type InstallMethod string
@@ -103,8 +105,12 @@ func isNetworkError(err error) bool {
 }
 
 func getLatestVersion(ctx context.Context) (string, error) {
-	client := &http.Client{Timeout: 30}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, githubAPIURL, nil)
+	return fetchLatestVersion(ctx, githubAPIURL, updateCheckTimeout)
+}
+
+func fetchLatestVersion(ctx context.Context, endpoint string, timeout time.Duration) (string, error) {
+	client := &http.Client{Timeout: timeout}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return "", err
 	}
